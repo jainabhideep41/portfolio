@@ -17,16 +17,19 @@ export const ContactPanel: React.FC = () => {
     if (status === 'sending') return
     setStatus('sending')
     try {
+      // Sent as form data, not JSON: Web3Forms rejects the CORS preflight that JSON triggers
+      const body = new FormData()
+      body.append('access_key', WEB3FORMS_KEY)
+      body.append('subject', `Portfolio message from ${form.name}`)
+      body.append('from_name', 'Portfolio contact form')
+      body.append('name', form.name)
+      body.append('email', form.email) // used as the reply-to address
+      body.append('message', form.message)
+      if (botcheck) body.append('botcheck', 'true')
+
       const res = await fetch('https://api.web3forms.com/submit', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-        body: JSON.stringify({
-          access_key: WEB3FORMS_KEY,
-          subject: `Portfolio message from ${form.name}`,
-          from_name: 'Portfolio contact form',
-          ...form, // Web3Forms uses `email` as the reply-to address
-          botcheck,
-        }),
+        body,
         signal: AbortSignal.timeout(15000),
       })
       const data: { success?: boolean } = await res.json()
