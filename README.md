@@ -80,8 +80,9 @@ command) shows live LeetCode and GitHub stats from `public/stats.json`.
 
 ### Contact form
 
-There is no backend: the form opens the visitor's email client with the message pre-filled,
-addressed to the email in `portfolio.ts`.
+The form sends messages through [Web3Forms](https://web3forms.com), which forwards them by email.
+The access key is in `ContactPanel.tsx`; it is public by design. If sending fails, the form shows the
+email address from `portfolio.ts` instead.
 
 ## Project structure
 

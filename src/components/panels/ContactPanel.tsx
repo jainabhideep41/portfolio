@@ -4,23 +4,42 @@ import { Mail, MapPin, Globe, Send, CheckCircle } from 'lucide-react'
 import { FaGithub, FaLinkedin } from 'react-icons/fa'
 import { portfolio } from '../../data/portfolio'
 
-export const ContactPanel: React.FC = () => {
-  const [sent, setSent] = useState(false)
-  const [form, setForm] = useState({ name: '', email: '', message: '' })
+// Public by design: this key can only send messages to the inbox it was created for.
+const WEB3FORMS_KEY = '62649392-f909-43bb-b208-595e2e797024'
 
-  // There is no backend, so hand the message to the visitor's email client.
-  const handleSubmit = (e: React.FormEvent) => {
+export const ContactPanel: React.FC = () => {
+  const [status, setStatus] = useState<'idle' | 'sending' | 'sent' | 'error'>('idle')
+  const [form, setForm] = useState({ name: '', email: '', message: '' })
+  const [botcheck, setBotcheck] = useState(false)
+
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
-    const subject = `Portfolio contact from ${form.name}`
-    const body = `${form.message}\n\n— ${form.name} (${form.email})`
-    window.location.href =
-      `mailto:${portfolio.email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`
-    setSent(true)
+    if (status === 'sending') return
+    setStatus('sending')
+    try {
+      const res = await fetch('https://api.web3forms.com/submit', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+        body: JSON.stringify({
+          access_key: WEB3FORMS_KEY,
+          subject: `Portfolio message from ${form.name}`,
+          from_name: 'Portfolio contact form',
+          ...form, // Web3Forms uses `email` as the reply-to address
+          botcheck,
+        }),
+        signal: AbortSignal.timeout(15000),
+      })
+      const data: { success?: boolean } = await res.json()
+      if (!res.ok || !data.success) throw new Error('Message was not accepted')
+      setStatus('sent')
+    } catch {
+      setStatus('error')
+    }
   }
 
   const resetForm = () => {
     setForm({ name: '', email: '', message: '' })
-    setSent(false)
+    setStatus('idle')
   }
 
   const socials = [
@@ -133,15 +152,14 @@ export const ContactPanel: React.FC = () => {
             background: 'rgba(255,255,255,0.02)',
           }}
         >
-          {sent ? (
-            <div className="flex flex-col items-center justify-center py-8 gap-3">
+          {status === 'sent' ? (
+            <div role="status" className="flex flex-col items-center justify-center py-8 gap-3">
               <CheckCircle size={32} style={{ color: 'var(--green)' }} />
               <p className="text-sm text-center" style={{ color: 'var(--green)' }}>
-                Your email app should now be open with the message ready — just hit send.
+                Thanks! Your message has been sent.
               </p>
               <p className="text-xs text-center" style={{ color: 'var(--text-muted)' }}>
-                Nothing opened? Email me directly at{' '}
-                <a href={`mailto:${portfolio.email}`} style={{ color: 'var(--blue)' }}>{portfolio.email}</a>.
+                I'll reply to {form.email}.
               </p>
               <button
                 type="button"
@@ -200,9 +218,29 @@ export const ContactPanel: React.FC = () => {
                 />
               </div>
 
+              {/* Spam trap: hidden from people, but simple bots tick it */}
+              <input
+                type="checkbox"
+                name="botcheck"
+                checked={botcheck}
+                onChange={e => setBotcheck(e.target.checked)}
+                className="hidden"
+                tabIndex={-1}
+                autoComplete="off"
+                aria-hidden="true"
+              />
+
+              {status === 'error' && (
+                <p role="alert" className="text-xs" style={{ color: 'var(--orange)' }}>
+                  Your message couldn't be sent. Please try again, or email me at{' '}
+                  <a href={`mailto:${portfolio.email}`} style={{ color: 'var(--blue)' }}>{portfolio.email}</a>.
+                </p>
+              )}
+
               <button
                 type="submit"
-                className="flex items-center gap-2 px-5 py-2.5 rounded-lg text-xs font-semibold transition-all hover:opacity-90 active:scale-95"
+                disabled={status === 'sending'}
+                className="flex items-center gap-2 px-5 py-2.5 rounded-lg text-xs font-semibold transition-all hover:opacity-90 active:scale-95 disabled:opacity-60"
                 style={{
                   background: 'var(--blue)',
                   color: '#fff',
@@ -211,7 +249,7 @@ export const ContactPanel: React.FC = () => {
                 }}
               >
                 <Send size={12} />
-                Send via Email
+                {status === 'sending' ? 'Sending…' : 'Send Message'}
               </button>
             </form>
           )}
