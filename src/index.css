@@ -1,0 +1,134 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ─── Default theme (Dark Modern) — useTheme() overrides these at runtime ─── */
+/* Keep in sync with themes['dark-modern'] in src/styles/themes.ts            */
+:root {
+  --bg: #1f1f1f;
+  --bg-editor: #1f1f1f;
+  --bg-sidebar: #181818;
+  --bg-actbar: #181818;
+  --bg-titlebar: #181818;
+  --bg-tab-active: #1f1f1f;
+  --bg-tab-inactive: #2d2d2d;
+  --bg-terminal: #181818;
+  --bg-statusbar: #181818;
+  --bg-hover: #2a2d2e;
+  --bg-selected: #04395e;
+  --bg-input: #313131;
+  --border: #2b2d31;
+  --text: #cccccc;
+  --text-strong: #e8e8e8;
+  --text-muted: #9d9d9d;
+  --text-dim: #6e7681;
+  --text-line: #6e7681;
+  --keyword: #569cd6;
+  --string: #ce9178;
+  --comment: #6a9955;
+  --number: #b5cea8;
+  --type: #4ec9b0;
+  --variable: #9cdcfe;
+  --func: #dcdcaa;
+  --operator: #d4d4d4;
+  --property: #9cdcfe;
+  --blue: #007fd4;
+  --green: #4ec9b0;
+  --orange: #ce9178;
+  --purple: #c586c0;
+  --yellow: #dcdcaa;
+  --red: #f44747;
+  --cyan: #56b6c2;
+}
+
+/* ─── Base resets ───────────────────────────────────────────────────────── */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+  width: 100%;
+  overflow: hidden;
+}
+
+body {
+  font-family: 'JetBrains Mono', 'Fira Code', 'Menlo', 'Monaco', 'Consolas', monospace;
+  font-size: 13px;
+  background: var(--bg);
+  color: var(--text);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* ─── Scrollbar styling ─────────────────────────────────────────────────── */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--border) transparent;
+}
+
+*::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+*::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+*::-webkit-scrollbar-thumb {
+  background: var(--border);
+  border-radius: 3px;
+}
+
+*::-webkit-scrollbar-thumb:hover {
+  background: var(--text-muted);
+}
+
+/* ─── Selection ─────────────────────────────────────────────────────────── */
+::selection {
+  background: var(--bg-selected);
+  color: var(--text);
+}
+
+/* ─── Focus ring (accessibility) ────────────────────────────────────────── */
+button:focus-visible,
+input:not(#terminal-input):focus-visible,
+textarea:focus-visible,
+a:focus-visible {
+  outline: 2px solid var(--blue);
+  outline-offset: 2px;
+}
+
+/* ─── Tab bar: horizontal scroll without a visible scrollbar ────────────── */
+.tab-scroll {
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.tab-scroll::-webkit-scrollbar {
+  display: none;
+}
+
+/* ─── Touch devices ─────────────────────────────────────────────────────── */
+/* iOS Safari zooms the page when focusing an input smaller than 16px. */
+@media (pointer: coarse) {
+  input,
+  textarea,
+  select {
+    font-size: 16px !important;
+  }
+}
+
+/* Keep the status bar clear of the iPhone home indicator / notch. */
+#vscode-portfolio {
+  padding-bottom: env(safe-area-inset-bottom);
+  padding-left: env(safe-area-inset-left);
+  padding-right: env(safe-area-inset-right);
+}
